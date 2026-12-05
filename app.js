@@ -1,0 +1,138 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const L = {
+  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home' },
+  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية' }
+};
+const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(JSON.parse(localStorage.getItem('open') || '[]')), q: '', res: [], sel: -1, done: '' };
+const ar = () => S.lang === 'ar';
+const t = k => L[S.lang][k];
+const aTitle = a => (ar() ? a.title_ar : a.title_en);
+const sName = s => (ar() ? s.name_ar : s.name_en);
+const cfg = k => { const r = S.set[k]; return r ? (ar() && r.value_ar ? r.value_ar : r.value_en) : ''; };
+
+const own = s => S.arts.filter(a => a.section_id === s.id && aTitle(a));
+const kids = s => S.secs.filter(x => x.parent_id === s.id);
+const count = s => own(s).length + kids(s).reduce((m, k) => m + count(k), 0);
+const has = (s, id) => own(s).some(a => a.id === id) || kids(s).some(k => has(k, id));
+const first = s => own(s)[0] || kids(s).map(first).find(Boolean);
+
+function tree(cur) {
+  const sec = s => {
+    const o = S.open.has(s.id) || has(s, cur);
+    const items = own(s).map(a => `<a class="ti-item${a.id === cur ? ' cur' : ''}" href="#/${S.lang}/a/${a.id}">${esc(aTitle(a))}</a>`).join('')
+      + kids(s).filter(count).map(sec).join('');
+    return `<div class="sec"><button data-sec="${s.id}"><i class="ti ti-chevron-${o ? 'down' : (ar() ? 'left' : 'right')}"></i>${esc(sName(s))}</button>${o ? `<div class="kids">${items}</div>` : ''}</div>`;
+  };
+  return S.secs.filter(s => !s.parent_id && count(s)).map(sec).join('');
+}
+
+const hl = s => {
+  const e = esc(s), q = esc(S.q.trim());
+  const i = q ? e.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  return i < 0 ? e : e.slice(0, i) + '<mark>' + e.slice(i, i + q.length) + '</mark>' + e.slice(i + q.length);
+};
+function dd() {
+  if (!S.q.trim()) return '';
+  if (!S.res.length) return S.done === S.q.trim() ? `<div class="none">${t('none')}</div>` : '';
+  return S.res.map((r, i) => `<a class="${i === S.sel ? 'sel' : ''}" href="#/${S.lang}/a/${r.id}"><b>${hl(r.title)}</b><small>${esc(r.section_name)}</small><span>${hl(r.snippet)}</span></a>`).join('');
+}
+const searchBox = () => `<div class="search"><i class="ti ti-search"></i><input id="q" value="${esc(S.q)}" placeholder="${t('ph')}" autocomplete="off"><div class="dd" id="dd">${dd()}</div></div>`;
+
+function head(home) {
+  const logo = cfg('logo_url') ? `<img src="${esc(cfg('logo_url'))}" alt="">` : `<span class="logo">${esc((cfg('site_name') || 'G')[0])}</span>`;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  return `<header class="top">${home ? '' : '<button id="menu" aria-label="menu"><i class="ti ti-menu-2"></i></button>'}
+    <a class="brand" href="#/${S.lang}">${logo}<b>${esc(cfg('site_name'))}</b><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
+    <span class="sp"></span>${home ? '' : searchBox()}
+    <button id="lang" class="pill">${t('other')}</button>
+    <button id="theme" aria-label="theme"><i class="ti ti-${dark ? 'sun' : 'moon'}"></i></button></header>`;
+}
+const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_text'))}</div>` : '');
+
+function home() {
+  const img = cfg('hero_image_url');
+  const bg = img ? `background-image:linear-gradient(color-mix(in srgb,var(--ac) 82%,transparent),color-mix(in srgb,var(--ac) 82%,transparent)),url('${esc(img)}')` : '';
+  const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
+    `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
+  return head(true) + `<section class="hero" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
+}
+
+async function render() {
+  const m = location.hash.match(/^#\/(en|ar)(?:\/a\/(\d+))?\/?$/);
+  if (!m) { location.replace('#/' + (localStorage.getItem('lang') || (navigator.language.startsWith('ar') ? 'ar' : 'en'))); return; }
+  S.lang = m[1]; localStorage.setItem('lang', S.lang);
+  S.q = ''; S.res = []; document.body.classList.remove('menu');
+  const h = document.documentElement;
+  h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
+  h.style.setProperty('--ac', cfg('accent_color') || '#e8710a');
+  document.title = `${cfg('site_name')} ${cfg('site_subtitle')}`.trim();
+  const id = m[2] ? +m[2] : 0;
+  if (!id) { $('#app').innerHTML = home(); window.scrollTo(0, 0); return; }
+
+  const meta = S.arts.find(a => a.id === id);
+  let main;
+  if (!meta) main = `<p class="na">${t('nf')}</p><a href="#/${S.lang}">${t('back')}</a>`;
+  else if (!aTitle(meta)) main = `<p class="na">${t('na')}</p><a href="#/${S.lang}">${t('back')}</a>`;
+  else {
+    const { data } = await sb.from('articles').select('body_en,body_ar').eq('id', id).single();
+    const sec = S.secs.find(s => s.id === meta.section_id);
+    const par = sec && S.secs.find(s => s.id === sec.parent_id);
+    const crumb = [`<a href="#/${S.lang}">${t('home')}</a>`, par && esc(sName(par)), sec && esc(sName(sec))].filter(Boolean).join(' / ');
+    main = `<div class="crumb">${crumb}</div><h1>${esc(aTitle(meta))}</h1><div class="body">${data ? (ar() ? data.body_ar : data.body_en) : ''}</div>`;
+  }
+  $('#app').innerHTML = head(false) + `<div class="wrap"><nav class="side">${tree(id)}</nav><main class="main"><article class="art">${main}</article></main></div>` + foot();
+  window.scrollTo(0, 0);
+}
+
+let timer;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  S.q = e.target.value; clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const q = S.q.trim();
+    if (q.length < 2) S.res = [];
+    else { const { data } = await sb.rpc('search_articles', { q, lang: S.lang }); if (q !== S.q.trim()) return; S.res = data || []; }
+    S.done = q; S.sel = -1; $('#dd').innerHTML = dd();
+  }, 200);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'q') return;
+  if (e.key === 'Escape') { S.q = ''; S.res = []; e.target.value = ''; }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = S.res.length; if (n) S.sel = (S.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; }
+  else if (e.key === 'Enter' && S.res[S.sel]) location.hash = `#/${S.lang}/a/${S.res[S.sel].id}`;
+  $('#dd').innerHTML = dd();
+});
+document.addEventListener('click', e => {
+  const x = e.target;
+  if (!x.closest('.search') && S.q) { S.q = ''; S.res = []; const d = $('#dd'); if (d) d.innerHTML = ''; }
+  const sec = x.closest('[data-sec]');
+  if (sec) { const id = +sec.dataset.sec; S.open.has(id) ? S.open.delete(id) : S.open.add(id); localStorage.setItem('open', JSON.stringify([...S.open])); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
+  else if (x.closest('#menu')) document.body.classList.toggle('menu');
+  else if (x.closest('#lang')) {
+    const o = ar() ? 'en' : 'ar', id = +(location.hash.match(/a\/(\d+)/) || [])[1], a = S.arts.find(v => v.id === id);
+    location.hash = a && (o === 'ar' ? a.title_ar : a.title_en) ? `#/${o}/a/${id}` : `#/${o}`;
+  } else if (x.closest('#theme')) {
+    const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = n; localStorage.setItem('theme', n); render();
+  } else if (x.matches('.body img')) { $('#lb').innerHTML = `<img src="${esc(x.src)}" alt="">`; $('#lb').classList.add('on'); }
+  else if (x.closest('#lb')) $('#lb').classList.remove('on');
+});
+
+(async () => {
+  document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const [a, b, c] = await Promise.all([
+    sb.from('sections').select('*').order('position'),
+    sb.from('articles').select('id,section_id,position,title_en,title_ar').order('position'),
+    sb.from('settings').select('*')
+  ]);
+  if (a.error || b.error || c.error) { $('#app').textContent = 'Could not load content.'; console.error(a.error, b.error, c.error); return; }
+  S.secs = a.data; S.arts = b.data; S.set = Object.fromEntries(c.data.map(r => [r.key, r]));
+  addEventListener('hashchange', render);
+  render();
+})();
