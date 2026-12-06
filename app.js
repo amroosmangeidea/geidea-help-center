@@ -103,7 +103,13 @@ function wireVideos() {
   vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: '100px' });
   document.querySelectorAll('.body video').forEach(v => vio.observe(v));
 }
-const opt = h => { let first = true; return h.replace(/<img\b/g, () => first ? (first = false, '<img fetchpriority="high" decoding="async"') : '<img loading="lazy" decoding="async"').replace(/<video\b([^>]*)>/g, (m, a) => '<video preload="metadata"' + a.replace(/\sautoplay(?:="[^"]*")?/, '') + '>'); };
+const opt = h => {
+  let first = true;
+  const sm = a => { const w = +(a.match(/\swidth="(\d+)"/) || [])[1], t = +(a.match(/\sheight="(\d+)"/) || [])[1]; return w && (w < 500 || t > w) ? ' class="sm"' : ''; };
+  return h
+    .replace(/<img\b([^>]*)>/g, (m, a) => '<img' + (first ? (first = false, ' fetchpriority="high"') : ' loading="lazy"') + ' decoding="async"' + sm(a) + a + '>')
+    .replace(/<video\b([^>]*)>/g, (m, a) => '<video preload="metadata"' + sm(a) + a.replace(/\sautoplay(?:="[^"]*")?/, '') + '>');
+};
 let timer;
 const closeLb = () => { const l = $('#lb'); l.classList.remove('on'); l.innerHTML = ''; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
