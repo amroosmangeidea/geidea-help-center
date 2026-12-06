@@ -91,6 +91,7 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
  body.searching .top .sin{flex:1}
  body.searching .top .sclose{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:20px;border-radius:50%}
  body.searching .top .dd{position:fixed;top:var(--hh);inset-inline:0;max-height:calc(100vh - var(--hh));overflow:auto;margin:0;border:0;border-radius:0 0 16px 16px}
+ body.searching .top{z-index:70}
  body.searching::after{content:"";position:fixed;inset:var(--hh) 0 0;background:rgba(0,0,0,.4);z-index:55}
  .wrap{padding:12px}
  .side{position:fixed;top:var(--hh);bottom:0;max-height:none;width:290px;z-index:30;border-radius:0;transform:translateX(-100%);visibility:hidden;box-shadow:none;transition:transform .2s,visibility .2s}
