@@ -57,10 +57,10 @@ const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_te
 
 function home() {
   const custom = cfg('hero_image_url');
-  const bg = custom ? `background-image:url('${esc(custom)}');background-size:cover;background-position:center;background-repeat:no-repeat` : `background-image:url('assets/pattern-orange-tile.webp')`;
+  const bg = `--hero:url('${esc(custom || 'assets/pattern-orange-tile-v2.webp')}')`;
   const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
     `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
-  return head(true) + `<section class="hero" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
+  return head(true) + `<section class="hero${custom ? ' custom' : ''}" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
 }
 
 async function render() {
