@@ -91,6 +91,8 @@ async function render() {
 }
 
 let timer;
+const closeLb = () => { const l = $('#lb'); l.classList.remove('on'); l.innerHTML = ''; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   S.q = e.target.value; clearTimeout(timer);
@@ -124,8 +126,11 @@ document.addEventListener('click', e => {
   } else if (x.closest('#theme')) {
     const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = n; localStorage.setItem('theme', n); render();
-  } else if (x.matches('.body img')) { $('#lb').innerHTML = `<img src="${esc(x.src)}" alt="">`; $('#lb').classList.add('on'); }
-  else if (x.closest('#lb')) $('#lb').classList.remove('on');
+  } else if (x.matches('.body img, .body video')) {
+    const x2 = '<i class="ti ti-x lbx"></i>';
+    $('#lb').innerHTML = x.tagName === 'VIDEO' ? `<video src="${esc(x.currentSrc || x.src)}" controls autoplay loop playsinline></video>${x2}` : `<img src="${esc(x.src)}" alt="">${x2}`;
+    $('#lb').classList.add('on');
+  } else if (x.closest('#lb') && x.tagName !== 'VIDEO') closeLb();
 });
 
 (async () => {
