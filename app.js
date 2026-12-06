@@ -1,7 +1,12 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const api = async (path, body) => {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method: body ? 'POST' : 'GET', headers: { apikey: SUPABASE_KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  return r.json();
+};
+const bodies = {};
+const getBody = id => bodies[id] || (bodies[id] = api(`articles?select=body_en,body_ar&id=eq.${id}`).then(r => r[0] || null));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -45,10 +50,10 @@ function dd() {
 const searchBox = () => `<div class="search"><div class="sin"><i class="ti ti-search"></i><input id="q" value="${esc(S.q)}" placeholder="${t('ph')}" autocomplete="off"></div><button class="sclose" id="sclose" aria-label="close"><i class="ti ti-x"></i></button><div class="dd" id="dd">${dd()}</div></div>`;
 
 function head(home) {
-  const logo = `<img src="${esc(cfg('logo_url') || 'assets/logo.png')}" alt="">`;
+  const logo = `<img src="${esc(cfg('logo_url') || 'assets/logo.png')}"${cfg('logo_url') ? '' : ' width="23" height="30"'} alt="">`;
   const dark = document.documentElement.dataset.theme === 'dark';
   return `<header class="top">${home ? '' : '<button id="menu" aria-label="menu"><i class="ti ti-menu-2"></i></button>'}
-    <a class="brand" href="#/${S.lang}">${logo}<img class="wm" src="assets/wordmark.png" alt="${esc(cfg('site_name'))}"><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
+    <a class="brand" href="#/${S.lang}">${logo}<img class="wm" src="assets/wordmark.png" width="65" height="22" alt="${esc(cfg('site_name'))}"><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
     <span class="sp"></span>${home ? '' : searchBox() + '<button id="sbtn" aria-label="search"><i class="ti ti-search"></i></button>'}
     <button id="lang" class="pill">${t('other')}</button>
     <button id="theme" aria-label="theme"><i class="ti ti-${dark ? 'sun' : 'moon'}"></i></button></header>`;
@@ -57,7 +62,7 @@ const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_te
 
 function home() {
   const custom = cfg('hero_image_url');
-  const bg = `--hero:url('${esc(custom || 'assets/pattern-orange-tile-v2.webp')}')`;
+  const bg = `--hero:url('${esc(custom || 'assets/pattern-orange-tile-v3.webp')}')`;
   const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
     `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
   return head(true) + `<section class="hero${custom ? ' custom' : ''}" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
@@ -80,7 +85,8 @@ async function render() {
   if (!meta) main = `<p class="na">${t('nf')}</p><a href="#/${S.lang}">${t('back')}</a>`;
   else if (!aTitle(meta)) main = `<p class="na">${t('na')}</p><a href="#/${S.lang}">${t('back')}</a>`;
   else {
-    const { data } = await sb.from('articles').select('body_en,body_ar').eq('id', id).single();
+    let data = null;
+    try { data = await getBody(id); } catch (e) { delete bodies[id]; console.error(e); }
     const sec = S.secs.find(s => s.id === meta.section_id);
     const par = sec && S.secs.find(s => s.id === sec.parent_id);
     const crumb = [`<a href="#/${S.lang}">${t('home')}</a>`, par && esc(sName(par)), sec && esc(sName(sec))].filter(Boolean).join(' / ');
@@ -99,7 +105,7 @@ document.addEventListener('input', e => {
   timer = setTimeout(async () => {
     const q = S.q.trim();
     if (q.length < 2) S.res = [];
-    else { const { data } = await sb.rpc('search_articles', { q, lang: S.lang }); if (q !== S.q.trim()) return; S.res = data || []; }
+    else { let data = []; try { data = await api('rpc/search_articles', { q, lang: S.lang }); } catch (e) { console.error(e); } if (q !== S.q.trim()) return; S.res = data || []; }
     S.done = q; S.sel = -1; $('#dd').innerHTML = dd();
   }, 200);
 });
@@ -135,13 +141,12 @@ document.addEventListener('click', e => {
 
 (async () => {
   document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const [a, b, c] = await Promise.all([
-    sb.from('sections').select('*').order('position'),
-    sb.from('articles').select('id,section_id,position,title_en,title_ar').order('position'),
-    sb.from('settings').select('*')
-  ]);
-  if (a.error || b.error || c.error) { $('#app').textContent = 'Could not load content.'; console.error(a.error, b.error, c.error); return; }
-  S.secs = a.data; S.arts = b.data; S.set = Object.fromEntries(c.data.map(r => [r.key, r]));
+  const m = location.hash.match(/\/a\/(\d+)/);
+  if (m) getBody(+m[1]).catch(() => {});
+  try {
+    const [a, b, c] = await Promise.all([api('sections?select=*&order=position'), api('articles?select=id,section_id,position,title_en,title_ar&order=position'), api('settings?select=*')]);
+    S.secs = a; S.arts = b; S.set = Object.fromEntries(c.map(r => [r.key, r]));
+  } catch (e) { $('#app').textContent = 'Could not load content.'; console.error(e); return; }
   addEventListener('hashchange', render);
   render();
 })();
