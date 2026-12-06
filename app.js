@@ -48,7 +48,7 @@ function head(home) {
   const logo = `<img src="${esc(cfg('logo_url') || 'assets/logo.png')}" alt="">`;
   const dark = document.documentElement.dataset.theme === 'dark';
   return `<header class="top">${home ? '' : '<button id="menu" aria-label="menu"><i class="ti ti-menu-2"></i></button>'}
-    <a class="brand" href="#/${S.lang}">${logo}<b>${esc(cfg('site_name'))}</b><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
+    <a class="brand" href="#/${S.lang}">${logo}<img class="wm" src="assets/wordmark.png" alt="${esc(cfg('site_name'))}"><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
     <span class="sp"></span>${home ? '' : searchBox()}
     <button id="lang" class="pill">${t('other')}</button>
     <button id="theme" aria-label="theme"><i class="ti ti-${dark ? 'sun' : 'moon'}"></i></button></header>`;
@@ -56,8 +56,8 @@ function head(home) {
 const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_text'))}</div>` : '');
 
 function home() {
-  const img = cfg('hero_image_url') || 'assets/pattern-orange.webp';
-  const bg = `background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.16)),url('${esc(img)}')`;
+  const custom = cfg('hero_image_url');
+  const bg = custom ? `background-image:url('${esc(custom)}');background-size:cover;background-position:center;background-repeat:no-repeat` : `background-image:url('assets/pattern-orange-tile.webp')`;
   const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
     `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
   return head(true) + `<section class="hero" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();

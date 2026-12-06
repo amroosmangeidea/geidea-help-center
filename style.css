@@ -1,4 +1,4 @@
-:root{--ac:#ff4d00;--hh:64px;--r:14px;--font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+:root{--ac:#ff4d00;--tile:900px;--hh:64px;--r:14px;--font:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
  --act:color-mix(in srgb,var(--ac) 78%,#000);--as:color-mix(in srgb,var(--ac) 11%,var(--card))}
 :root[lang=ar]{--font:"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 :root[data-theme=light]{color-scheme:light;--bg:#efefe5;--card:#fff;--tx:#18181b;--mu:#5b5f66;--bd:#e2dfd3;--sf:#f7f6f0;--shadow:0 1px 2px rgba(20,20,10,.05),0 6px 20px rgba(20,20,10,.05)}
@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
-:root[data-theme=light] body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/pattern-light.webp) center/cover}
+:root[data-theme=light] body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/pattern-light-tile.webp) 0 0/var(--tile) auto repeat}
 body.plain::before{display:none}
 a{color:inherit}
 ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
@@ -16,6 +16,7 @@ button:hover{background:var(--as)}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:var(--hh);padding:0 24px;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--bd)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.01em}
 .brand img{height:30px;width:auto}
+.brand .wm{height:22px;margin-inline-start:-2px}
 .sub{color:var(--mu);font-weight:500;font-size:15px;padding-inline-start:10px;border-inline-start:1px solid var(--bd)}
 .sp{flex:1}
 .pill{border:1px solid var(--bd);font-weight:500;font-size:14px}
@@ -36,7 +37,7 @@ button:hover{background:var(--as)}
 .dd span{display:block;color:var(--mu);font-size:13.5px;line-height:1.45;margin-top:2px}
 .dd .none{padding:14px 16px;color:var(--mu)}
 mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.hero{background:var(--ac) center/cover;color:#fff;text-align:center;padding:84px 20px 116px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.hero{background:var(--ac) 50% 0/var(--tile) auto repeat;color:#fff;text-align:center;padding:84px 20px 116px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
 .hero h1{margin:0 0 10px;font-size:clamp(30px,5vw,46px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .hero p{margin:0 0 30px;font-size:18px;font-weight:500}
 .hero .search{width:100%;max-width:580px;margin:0 auto;text-shadow:none}
