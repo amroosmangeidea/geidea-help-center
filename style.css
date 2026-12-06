@@ -1,4 +1,4 @@
-:root{--ac:#ff4d00;--tile:900px;--blur:2px;--hh:64px;--r:14px;--font:Montserrat,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+:root{--ac:#ff4d00;--tile:900px;--blur:2px;--blur-page:2px;--hh:64px;--r:14px;--font:Montserrat,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
  --act:color-mix(in srgb,var(--ac) 78%,#000);--as:color-mix(in srgb,var(--ac) 11%,var(--card))}
 :root[lang=ar]{--font:Cairo,Montserrat,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 :root[data-theme=light]{color-scheme:light;--bg:#efefe5;--card:#fff;--tx:#18181b;--mu:#5b5f66;--bd:#e2dfd3;--sf:#f7f6f0;--shadow:0 1px 2px rgba(20,20,10,.05),0 6px 20px rgba(20,20,10,.05)}
@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
-:root[data-theme=light] body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/pattern-light-tile.webp) 0 0/var(--tile) auto repeat;filter:blur(var(--blur))}
+:root[data-theme=light] body::before{content:"";position:fixed;inset:-20px;z-index:-1;background:url(assets/pattern-light-tile.webp) 0 0/var(--tile) auto repeat;filter:blur(var(--blur-page))}
 body.plain::before{display:none}
 a{color:inherit}
 ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
@@ -37,8 +37,8 @@ button:hover{background:var(--as)}
 .dd span{display:block;color:var(--mu);font-size:13.5px;line-height:1.45;margin-top:2px}
 .dd .none{padding:14px 16px;color:var(--mu)}
 mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.hero{position:relative;z-index:2;background:var(--ac);color:#fff;text-align:center;padding:84px 20px 116px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hero) 0 0/var(--tile) auto repeat;filter:blur(var(--blur))}
+.hero{position:relative;color:#fff;text-align:center;padding:84px 20px 116px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.hero::before{content:"";position:absolute;inset:-20px;clip-path:inset(20px);z-index:-1;background-color:var(--ac);background-image:var(--hero);background-size:var(--tile) auto;background-repeat:repeat;filter:blur(var(--blur))}
 .hero.custom::before{background-size:cover;background-position:center;background-repeat:no-repeat}
 .hero h1{margin:0 0 10px;font-size:clamp(30px,5vw,46px);line-height:1.15;font-weight:700;letter-spacing:-.015em}
 .hero p{margin:0 0 30px;font-size:18px;font-weight:500}
