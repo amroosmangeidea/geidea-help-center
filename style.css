@@ -94,7 +94,7 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
  body.searching .top{z-index:70}
  body.searching::after{content:"";position:fixed;inset:var(--hh) 0 0;background:rgba(0,0,0,.4);z-index:55}
  .wrap{padding:12px}
- .side{position:fixed;top:var(--hh);bottom:0;max-height:none;width:290px;z-index:30;border-radius:0;transform:translateX(-100%);visibility:hidden;box-shadow:none;transition:transform .2s,visibility .2s}
+ .side{position:fixed;top:var(--hh);bottom:0;inset-inline-start:0;max-height:none;width:290px;z-index:30;border-radius:0;transform:translateX(-100%);visibility:hidden;box-shadow:none;transition:transform .2s,visibility .2s}
  [dir=rtl] .side{transform:translateX(100%)}
  body.menu .side{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.35)}
  body.menu::after{content:"";position:fixed;inset:var(--hh) 0 0;background:rgba(0,0,0,.4);z-index:25}
