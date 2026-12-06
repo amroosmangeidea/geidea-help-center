@@ -42,14 +42,14 @@ function dd() {
   if (!S.res.length) return S.done === S.q.trim() ? `<div class="none">${t('none')}</div>` : '';
   return S.res.map((r, i) => `<a class="${i === S.sel ? 'sel' : ''}" href="#/${S.lang}/a/${r.id}"><b>${hl(r.title)}</b><small>${esc(r.section_name)}</small><span>${hl(r.snippet)}</span></a>`).join('');
 }
-const searchBox = () => `<div class="search"><i class="ti ti-search"></i><input id="q" value="${esc(S.q)}" placeholder="${t('ph')}" autocomplete="off"><div class="dd" id="dd">${dd()}</div></div>`;
+const searchBox = () => `<div class="search"><div class="sin"><i class="ti ti-search"></i><input id="q" value="${esc(S.q)}" placeholder="${t('ph')}" autocomplete="off"></div><button class="sclose" id="sclose" aria-label="close"><i class="ti ti-x"></i></button><div class="dd" id="dd">${dd()}</div></div>`;
 
 function head(home) {
   const logo = `<img src="${esc(cfg('logo_url') || 'assets/logo.png')}" alt="">`;
   const dark = document.documentElement.dataset.theme === 'dark';
   return `<header class="top">${home ? '' : '<button id="menu" aria-label="menu"><i class="ti ti-menu-2"></i></button>'}
     <a class="brand" href="#/${S.lang}">${logo}<img class="wm" src="assets/wordmark.png" alt="${esc(cfg('site_name'))}"><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
-    <span class="sp"></span>${home ? '' : searchBox()}
+    <span class="sp"></span>${home ? '' : searchBox() + '<button id="sbtn" aria-label="search"><i class="ti ti-search"></i></button>'}
     <button id="lang" class="pill">${t('other')}</button>
     <button id="theme" aria-label="theme"><i class="ti ti-${dark ? 'sun' : 'moon'}"></i></button></header>`;
 }
@@ -67,7 +67,7 @@ async function render() {
   const m = location.hash.match(/^#\/(en|ar)(?:\/a\/(\d+))?\/?$/);
   if (!m) { location.replace('#/' + (localStorage.getItem('lang') || (navigator.language.startsWith('ar') ? 'ar' : 'en'))); return; }
   S.lang = m[1]; localStorage.setItem('lang', S.lang);
-  S.q = ''; S.res = []; document.body.classList.remove('menu');
+  S.q = ''; S.res = []; document.body.classList.remove('menu', 'searching');
   const h = document.documentElement;
   h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
   h.style.setProperty('--ac', cfg('accent_color') || '#ff4d00');
@@ -110,10 +110,13 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const x = e.target;
+  if (!x.closest('.top .search') && !x.closest('#sbtn')) document.body.classList.remove('searching');
   if (document.body.classList.contains('menu') && !x.closest('.side') && !x.closest('#menu')) document.body.classList.remove('menu');
   if (!x.closest('.search') && S.q) { S.q = ''; S.res = []; const d = $('#dd'); if (d) d.innerHTML = ''; }
   const sec = x.closest('[data-sec]');
   if (sec) { const id = +sec.dataset.sec; S.open.has(id) ? S.open.delete(id) : S.open.add(id); localStorage.setItem('open', JSON.stringify([...S.open])); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
+  else if (x.closest('#sbtn')) { document.body.classList.add('searching'); $('#q').focus(); }
+  else if (x.closest('#sclose')) { document.body.classList.remove('searching'); S.q = ''; S.res = []; $('#q').value = ''; $('#dd').innerHTML = ''; }
   else if (x.closest('#menu')) document.body.classList.toggle('menu');
   else if (x.closest('#lang')) {
     const o = ar() ? 'en' : 'ar', id = +(location.hash.match(/a\/(\d+)/) || [])[1], a = S.arts.find(v => v.id === id);
