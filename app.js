@@ -9,7 +9,7 @@ const L = {
   en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home' },
   ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية' }
 };
-const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(JSON.parse(localStorage.getItem('open') || '[]')), q: '', res: [], sel: -1, done: '' };
+const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(), q: '', res: [], sel: -1, done: '' };
 const ar = () => S.lang === 'ar';
 const t = k => L[S.lang][k];
 const aTitle = a => (ar() ? a.title_ar : a.title_en);
@@ -67,7 +67,7 @@ async function render() {
   const m = location.hash.match(/^#\/(en|ar)(?:\/a\/(\d+))?\/?$/);
   if (!m) { location.replace('#/' + (localStorage.getItem('lang') || (navigator.language.startsWith('ar') ? 'ar' : 'en'))); return; }
   S.lang = m[1]; localStorage.setItem('lang', S.lang);
-  S.q = ''; S.res = []; document.body.classList.remove('menu', 'searching');
+  S.q = ''; S.res = []; S.open.clear(); document.body.classList.remove('menu', 'searching');
   const h = document.documentElement;
   h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
   h.style.setProperty('--ac', cfg('accent_color') || '#ff4d00');
@@ -114,7 +114,7 @@ document.addEventListener('click', e => {
   if (document.body.classList.contains('menu') && !x.closest('.side') && !x.closest('#menu')) document.body.classList.remove('menu');
   if (!x.closest('.search') && S.q) { S.q = ''; S.res = []; const d = $('#dd'); if (d) d.innerHTML = ''; }
   const sec = x.closest('[data-sec]');
-  if (sec) { const id = +sec.dataset.sec; S.open.has(id) ? S.open.delete(id) : S.open.add(id); localStorage.setItem('open', JSON.stringify([...S.open])); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
+  if (sec) { const id = +sec.dataset.sec; S.open.has(id) ? S.open.delete(id) : S.open.add(id); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
   else if (x.closest('#sbtn')) { document.body.classList.add('searching'); $('#q').focus(); }
   else if (x.closest('#sclose')) { document.body.classList.remove('searching'); S.q = ''; S.res = []; $('#q').value = ''; $('#dd').innerHTML = ''; }
   else if (x.closest('#menu')) document.body.classList.toggle('menu');
