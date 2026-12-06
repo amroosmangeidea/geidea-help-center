@@ -62,7 +62,7 @@ const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_te
 
 function home() {
   const custom = cfg('hero_image_url');
-  const bg = `--hero:url('${esc(custom || 'assets/pattern-orange-tile-v3.webp')}')`;
+  const bg = `--hero:url('${esc(custom || 'assets/pattern-orange-tile-v4.webp')}')`;
   const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
     `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
   return head(true) + `<section class="hero${custom ? ' custom' : ''}" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
@@ -90,12 +90,20 @@ async function render() {
     const sec = S.secs.find(s => s.id === meta.section_id);
     const par = sec && S.secs.find(s => s.id === sec.parent_id);
     const crumb = [`<a href="#/${S.lang}">${t('home')}</a>`, par && esc(sName(par)), sec && esc(sName(sec))].filter(Boolean).join(' / ');
-    main = `<div class="crumb">${crumb}</div><h1>${esc(aTitle(meta))}</h1><div class="body">${data ? (ar() ? data.body_ar : data.body_en) : ''}</div>`;
+    main = `<div class="crumb">${crumb}</div><h1>${esc(aTitle(meta))}</h1><div class="body">${data ? opt((ar() ? data.body_ar : data.body_en) || '') : ''}</div>`;
   }
   $('#app').innerHTML = head(false) + `<div class="wrap"><nav class="side">${tree(id)}</nav><main class="main"><article class="art">${main}</article></main></div>` + foot();
+  wireVideos();
   window.scrollTo(0, 0);
 }
 
+let vio;
+function wireVideos() {
+  if (vio) vio.disconnect();
+  vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: '100px' });
+  document.querySelectorAll('.body video').forEach(v => vio.observe(v));
+}
+const opt = h => { let first = true; return h.replace(/<img\b/g, () => first ? (first = false, '<img fetchpriority="high" decoding="async"') : '<img loading="lazy" decoding="async"').replace(/<video\b([^>]*)>/g, (m, a) => '<video preload="metadata"' + a.replace(/\sautoplay(?:="[^"]*")?/, '') + '>'); };
 let timer;
 const closeLb = () => { const l = $('#lb'); l.classList.remove('on'); l.innerHTML = ''; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
@@ -142,7 +150,7 @@ document.addEventListener('click', e => {
 (async () => {
   document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const m = location.hash.match(/\/a\/(\d+)/);
-  if (m) getBody(+m[1]).catch(() => {});
+  if (m) getBody(+m[1]).then(d => { const l = (location.hash.match(/#\/(en|ar)/) || [])[1], h = d && d['body_' + l], i = h && h.match(/<img[^>]*\ssrc="([^"]+)"/); if (i) new Image().src = i[1]; }).catch(() => {});
   try {
     const [a, b, c] = await Promise.all([api('sections?select=*&order=position'), api('articles?select=id,section_id,position,title_en,title_ar&order=position'), api('settings?select=*')]);
     S.secs = a; S.arts = b; S.set = Object.fromEntries(c.map(r => [r.key, r]));

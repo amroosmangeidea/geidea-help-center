@@ -98,10 +98,18 @@ document.addEventListener('paste', e => { if (e.target.closest?.('#body')) { e.p
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('#body')) { e.preventDefault(); save(); } });
 document.addEventListener('mousedown', e => { if (e.target.closest('.tb button')) e.preventDefault(); });
 
-function ins(html) {
+// Puts media on its own line: after the block the cursor is in (never inside a heading or list)
+function insBlock(html) {
   const b = $('#body'); b.focus();
-  if (S.range) { const s = getSelection(); s.removeAllRanges(); s.addRange(S.range); }
-  document.execCommand('insertHTML', false, html); S.dirty = true;
+  let n = S.range && b.contains(S.range.startContainer) ? S.range.startContainer : null;
+  while (n && n.parentNode !== b) n = n.parentNode;
+  const w = document.createElement('div'); w.innerHTML = `<p>${html}</p>`;
+  const p = w.firstChild;
+  const empty = n && n.nodeType === 1 && !n.querySelector('img,video') && !n.textContent.trim();
+  if (!n) b.append(p); else if (empty) n.replaceWith(p); else n.after(p);
+  if (!p.nextElementSibling) { const e = document.createElement('p'); e.innerHTML = '<br>'; p.after(e); }
+  const r = document.createRange(); r.setStart(p.nextElementSibling, 0); r.collapse(true);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r); S.range = r.cloneRange(); S.dirty = true;
 }
 async function upload(file) {
   if (file.size > 50 * 1024 * 1024) { msg('File is larger than 50 MB.', 1); return null; }
@@ -110,6 +118,18 @@ async function upload(file) {
   if (error) { msg(error.message, 1); return null; }
   return sb.storage.from('media').getPublicUrl(name).data.publicUrl;
 }
+async function prep(file) {
+  if (!file.type.startsWith('image/') || /^image\/(gif|svg)/.test(file.type)) return { file, w: 0, h: 0 };
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / bmp.width);
+    const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.85));
+    if (blob && blob.size < file.size) return { file: new File([blob], file.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' }), w, h };
+    return { file, w: bmp.width, h: bmp.height };
+  } catch (e) { return { file, w: 0, h: 0 }; }
+}
+const vdim = f => new Promise(r => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { r({ w: v.videoWidth, h: v.videoHeight }); URL.revokeObjectURL(v.src); }; v.onerror = () => r({ w: 0, h: 0 }); v.src = URL.createObjectURL(f); });
 function cmd(c) {
   if (['h2', 'h3', 'p'].includes(c)) document.execCommand('formatBlock', false, c);
   else if (c === 'link') { const u = prompt('Link address (leave empty to remove the link):', 'https://'); if (u) document.execCommand('createLink', false, u); else if (u === '') document.execCommand('unlink'); }
@@ -119,8 +139,11 @@ function cmd(c) {
 }
 document.addEventListener('change', async e => {
   if (e.target.id !== 'file' || !e.target.files[0]) return;
-  msg('Uploading…'); const url = await upload(e.target.files[0]); if (!url) return;
-  ins(e.target.dataset.kind === 'image' ? `<img src="${url}" alt=""><p><br></p>` : `<video src="${url}" autoplay loop muted playsinline></video><p><br></p>`); msg('Uploaded. Remember to save.');
+  const f = e.target.files[0], img = e.target.dataset.kind === 'image'; msg('Optimizing and uploading…');
+  const p = img ? await prep(f) : { file: f, ...(await vdim(f)) };
+  const url = await upload(p.file); if (!url) return;
+  const d = p.w ? ` width="${p.w}" height="${p.h}"` : '';
+  insBlock(img ? `<img src="${url}"${d} alt="">` : `<video src="${url}"${d} autoplay loop muted playsinline></video>`); msg('Uploaded. Remember to save.');
 });
 async function save() {
   const a = curArt(), L = S.lang, title = $('#ti').value.trim();
@@ -143,7 +166,7 @@ function ask(title, fields, ok = 'Save') {
     f.querySelector('input,select').focus();
     f.querySelector('.x').onclick = () => done(null);
     f.onsubmit = e => { e.preventDefault(); done(Object.fromEntries(new FormData(f))); };
-    f.addEventListener('change', async e => { if (e.target.type === 'file' && e.target.files[0]) { msg('Uploading…'); const u = await upload(e.target.files[0]); if (u) f.elements[e.target.dataset.fill].value = u; msg('Uploaded'); } });
+    f.addEventListener('change', async e => { if (e.target.type === 'file' && e.target.files[0]) { msg('Uploading…'); const u = await upload((await prep(e.target.files[0])).file); if (u) f.elements[e.target.dataset.fill].value = u; msg('Uploaded'); } });
   });
 }
 const secFields = s => [
