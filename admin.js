@@ -197,7 +197,7 @@ document.addEventListener('click', e => {
 
 /* ---------- settings and export ---------- */
 const PAIRS = [['site_name', 'Site name'], ['site_subtitle', 'Subtitle'], ['hero_title', 'Homepage headline'], ['hero_subtitle', 'Homepage subtitle'], ['footer_text', 'Footer text']];
-const ONE = [['accent_color', 'Accent colour (hex, e.g. #E8710A)'], ['logo_url', 'Logo'], ['hero_image_url', 'Homepage background image']];
+const ONE = [['accent_color', 'Accent colour (hex, e.g. #FF4D00)'], ['logo_url', 'Logo'], ['hero_image_url', 'Homepage background image']];
 async function settings() {
   const g = (k, l) => S.set[k]?.['value_' + l] || '';
   const fields = [...PAIRS.flatMap(([k, t]) => [{ n: k + '_en', l: t + ' (English)', v: g(k, 'en') }, { n: k + '_ar', l: t + ' (Arabic)', v: g(k, 'ar'), dir: 'rtl' }]),

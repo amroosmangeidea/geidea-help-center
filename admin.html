@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -13,8 +17,8 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-rad
 .pri:hover{background:var(--ac);filter:brightness(1.08)}
 .login{max-width:340px;margin:12vh auto;display:flex;flex-direction:column;gap:10px;padding:0 16px}
 .err{color:#c0392b}.mu{color:var(--mu)}
-.ad{display:flex;align-items:flex-start;height:calc(100vh - 57px)}
-#tree{width:340px;flex:none;height:100%;overflow:auto;border-inline-end:1px solid var(--bd);padding:10px}
+.ad{display:flex;align-items:flex-start;height:calc(100vh - var(--hh))}
+#tree{width:340px;flex:none;height:100%;overflow:auto;border-inline-end:1px solid var(--bd);padding:10px;background:var(--card)}
 #ed{flex:1;min-width:0;height:100%;overflow:auto;padding:16px 24px 60px}
 .sh,.ai{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px}
 .sh{font-weight:600}.sh button{padding:2px 5px}.sh .ar{font-weight:400;color:var(--mu);font-size:13px}
@@ -28,7 +32,7 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-rad
 .tb{position:sticky;top:-16px;z-index:5;display:flex;flex-wrap:wrap;gap:2px;padding:4px;margin-bottom:12px;background:var(--sf);border:1px solid var(--bd);border-radius:8px}
 .tb .sp{flex:1}
 #ti{font-size:26px;font-weight:600;margin-bottom:12px}
-#body{min-height:320px;padding:14px;border:1px solid var(--bd);border-radius:8px;outline:none}
+#body{background:var(--card);min-height:320px;padding:14px;border:1px solid var(--bd);border-radius:8px;outline:none}
 #body:focus{border-color:var(--ac)}
 .acts{display:flex;gap:8px;align-items:center;margin-top:14px}
 .empty{padding:30px;border:1px dashed var(--bd);border-radius:8px;text-align:center}
@@ -39,7 +43,7 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-rad
 @media(max-width:800px){.ad{flex-direction:column;height:auto}#tree,#ed{width:100%;height:auto}}
 </style>
 </head>
-<body>
+<body class="plain">
 <div id="app"></div>
 <script type="module" src="admin.js"></script>
 </body>

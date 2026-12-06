@@ -45,7 +45,7 @@ function dd() {
 const searchBox = () => `<div class="search"><i class="ti ti-search"></i><input id="q" value="${esc(S.q)}" placeholder="${t('ph')}" autocomplete="off"><div class="dd" id="dd">${dd()}</div></div>`;
 
 function head(home) {
-  const logo = cfg('logo_url') ? `<img src="${esc(cfg('logo_url'))}" alt="">` : `<span class="logo">${esc((cfg('site_name') || 'G')[0])}</span>`;
+  const logo = `<img src="${esc(cfg('logo_url') || 'assets/logo.png')}" alt="">`;
   const dark = document.documentElement.dataset.theme === 'dark';
   return `<header class="top">${home ? '' : '<button id="menu" aria-label="menu"><i class="ti ti-menu-2"></i></button>'}
     <a class="brand" href="#/${S.lang}">${logo}<b>${esc(cfg('site_name'))}</b><span class="sub">${esc(cfg('site_subtitle'))}</span></a>
@@ -56,8 +56,8 @@ function head(home) {
 const foot = () => (cfg('footer_text') ? `<div class="foot">${esc(cfg('footer_text'))}</div>` : '');
 
 function home() {
-  const img = cfg('hero_image_url');
-  const bg = img ? `background-image:linear-gradient(color-mix(in srgb,var(--ac) 82%,transparent),color-mix(in srgb,var(--ac) 82%,transparent)),url('${esc(img)}')` : '';
+  const img = cfg('hero_image_url') || 'assets/pattern-orange.webp';
+  const bg = `background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.16)),url('${esc(img)}')`;
   const cards = S.secs.filter(s => !s.parent_id && count(s)).map(s =>
     `<a class="card" href="#/${S.lang}/a/${first(s).id}"><span class="ic"><i class="ti ${esc(s.icon)}"></i></span><span><b>${esc(sName(s))}</b><small>${count(s)} ${t('cnt')}</small></span></a>`).join('');
   return head(true) + `<section class="hero" style="${bg}"><h1>${esc(cfg('hero_title'))}</h1><p>${esc(cfg('hero_subtitle'))}</p>${searchBox()}</section><div class="cards">${cards}</div>` + foot();
@@ -70,7 +70,7 @@ async function render() {
   S.q = ''; S.res = []; document.body.classList.remove('menu');
   const h = document.documentElement;
   h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
-  h.style.setProperty('--ac', cfg('accent_color') || '#e8710a');
+  h.style.setProperty('--ac', cfg('accent_color') || '#ff4d00');
   document.title = `${cfg('site_name')} ${cfg('site_subtitle')}`.trim();
   const id = m[2] ? +m[2] : 0;
   if (!id) { $('#app').innerHTML = home(); window.scrollTo(0, 0); return; }
