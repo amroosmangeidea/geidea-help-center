@@ -110,6 +110,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => {
   const x = e.target;
+  if (document.body.classList.contains('menu') && !x.closest('.side') && !x.closest('#menu')) document.body.classList.remove('menu');
   if (!x.closest('.search') && S.q) { S.q = ''; S.res = []; const d = $('#dd'); if (d) d.innerHTML = ''; }
   const sec = x.closest('[data-sec]');
   if (sec) { const id = +sec.dataset.sec; S.open.has(id) ? S.open.delete(id) : S.open.add(id); localStorage.setItem('open', JSON.stringify([...S.open])); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
