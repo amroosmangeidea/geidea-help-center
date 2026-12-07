@@ -44,7 +44,7 @@ function tree(cur) {
     const o = isOpen(s, cur);
     const items = own(s).map(a => `<a class="ti-item${a.id === cur ? ' cur' : ''}" href="#/${S.lang}/a/${a.id}">${esc(aTitle(a))}</a>`).join('')
       + kids(s).filter(count).map(sec).join('');
-    return `<div class="sec${o ? ' open' : ''}" data-id="${s.id}"><button data-sec="${s.id}"><i class="ti ti-chevron-${ar() ? 'left' : 'right'}"></i>${esc(sName(s))}</button><div class="kw"><div class="kids">${items}</div></div></div>`;
+    return `<div class="sec${o ? ' open' : ''}${has(s, cur) ? ' here' : ''}" data-id="${s.id}"><button data-sec="${s.id}"><i class="ti ti-chevron-${ar() ? 'left' : 'right'}"></i>${esc(sName(s))}</button><div class="kw"><div class="kids">${items}</div></div></div>`;
   };
   return S.secs.filter(s => !s.parent_id && count(s)).map(sec).join('');
 }
