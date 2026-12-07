@@ -35,12 +35,16 @@ function toggleSec(id) {
   if (s.parent_id) S.open.has(id) ? S.open.delete(id) : S.open.add(id);
   else { S.pick = isOpen(s, curId()) ? -1 : id; S.open.clear(); }
 }
+function syncTree() {
+  const cur = curId();
+  document.querySelectorAll('.side .sec').forEach(el => el.classList.toggle('open', isOpen(S.secs.find(x => x.id === +el.dataset.id), cur)));
+}
 function tree(cur) {
   const sec = s => {
     const o = isOpen(s, cur);
     const items = own(s).map(a => `<a class="ti-item${a.id === cur ? ' cur' : ''}" href="#/${S.lang}/a/${a.id}">${esc(aTitle(a))}</a>`).join('')
       + kids(s).filter(count).map(sec).join('');
-    return `<div class="sec"><button data-sec="${s.id}"><i class="ti ti-chevron-${o ? 'down' : (ar() ? 'left' : 'right')}"></i>${esc(sName(s))}</button>${o ? `<div class="kids">${items}</div>` : ''}</div>`;
+    return `<div class="sec${o ? ' open' : ''}" data-id="${s.id}"><button data-sec="${s.id}"><i class="ti ti-chevron-${ar() ? 'left' : 'right'}"></i>${esc(sName(s))}</button><div class="kw"><div class="kids">${items}</div></div></div>`;
   };
   return S.secs.filter(s => !s.parent_id && count(s)).map(sec).join('');
 }
@@ -144,7 +148,7 @@ document.addEventListener('click', e => {
   if (document.body.classList.contains('menu') && !x.closest('.side') && !x.closest('#menu')) document.body.classList.remove('menu');
   if (!x.closest('.search') && S.q) { S.q = ''; S.res = []; const d = $('#dd'); if (d) d.innerHTML = ''; }
   const sec = x.closest('[data-sec]');
-  if (sec) { const id = +sec.dataset.sec; toggleSec(id); $('.side').innerHTML = tree(+(location.hash.match(/a\/(\d+)/) || [])[1] || 0); }
+  if (sec) { const id = +sec.dataset.sec; toggleSec(id); syncTree(); }
   else if (x.closest('#sbtn')) { document.body.classList.add('searching'); $('#q').focus(); }
   else if (x.closest('#sclose')) { document.body.classList.remove('searching'); S.q = ''; S.res = []; $('#q').value = ''; $('#dd').innerHTML = ''; }
   else if (x.closest('#menu')) document.body.classList.toggle('menu');

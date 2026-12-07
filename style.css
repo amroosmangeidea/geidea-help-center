@@ -57,7 +57,14 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
 .side{position:sticky;top:calc(var(--hh) + 24px);width:280px;max-height:calc(100vh - var(--hh) - 48px);overflow:auto;flex:none;padding:14px 10px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--shadow)}
 .sec>button{display:flex;align-items:center;gap:6px;width:100%;text-align:start;font-weight:600;font-size:15px;padding:8px 10px}
 .sec>button i{color:var(--mu);font-size:15px}
-.kids{margin-inline-start:12px}
+.sec>button>i{display:inline-block;transition:transform .2s ease}
+.sec.open>button>i{transform:rotate(90deg)}
+[dir=rtl] .sec.open>button>i{transform:rotate(-90deg)}
+.kw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.sec.open>.kw{grid-template-rows:1fr}
+.kids{min-height:0;overflow:hidden;visibility:hidden;margin-inline-start:12px;transition:visibility 0s .22s}
+.sec.open>.kw>.kids{visibility:visible;transition-delay:0s}
+@media(prefers-reduced-motion:reduce){.kw,.sec>button>i{transition:none}}
 .ti-item{display:block;padding:7px 12px;margin:1px 0;border-radius:6px;border-inline-start:3px solid transparent;color:var(--mu);text-decoration:none;font-size:15px;line-height:1.45}
 .ti-item:hover{background:var(--as);color:var(--tx)}
 .ti-item.cur{background:var(--as);color:var(--act);font-weight:600;border-inline-start-color:var(--ac)}
