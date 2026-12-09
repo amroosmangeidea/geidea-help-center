@@ -154,3 +154,8 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
 #wa-menu small{text-align:left}
 :root[dir=rtl] #wa-menu small{text-align:right}
 @media(max-width:800px){#wa-tip{max-width:200px}}
+/* no sideways overflow: the hero's blurred backdrop extends 20px past the page edge, which widened the mobile layout viewport and pushed the fixed WhatsApp widget off screen */
+.hero{overflow:clip}
+html,body{overflow-x:clip}
+#wa{bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:800px){#wa{bottom:max(14px,env(safe-area-inset-bottom))}}
