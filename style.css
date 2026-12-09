@@ -137,3 +137,12 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
  .hero p{font-size:16px}
  .cards{margin-top:-44px}
 }
+/* WhatsApp widget: fixed physical layout so it never shifts with text direction; Arabic mirrors it to the lower left */
+#wa{direction:ltr}
+#wa-menu,#wa-tip{direction:ltr}
+:root[dir=rtl] #wa-menu,:root[dir=rtl] #wa-tip{direction:rtl}
+:root[dir=rtl] #wa{right:auto;left:20px;align-items:flex-start}
+:root[dir=rtl] #wa-tip{right:auto;left:70px}
+:root[dir=rtl] #wa-tip::after{right:auto;left:-6px;border:0;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+:root[dir=rtl] #wa-tipx{left:auto;right:-9px}
+@media(max-width:800px){:root[dir=rtl] #wa{left:14px}:root[dir=rtl] #wa-tip{left:64px}}
