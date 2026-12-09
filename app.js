@@ -11,8 +11,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const L = {
-  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home' },
-  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية' }
+  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home', wa: 'Chat with support on WhatsApp', ae: 'United Arab Emirates', eg: 'Egypt' },
+  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية', wa: 'تواصل مع الدعم عبر واتساب', ae: 'الإمارات العربية المتحدة', eg: 'مصر' }
 };
 const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(), pick: null, q: '', res: [], sel: -1, done: '' };
 const ar = () => S.lang === 'ar';
@@ -87,6 +87,7 @@ async function render() {
   S.q = ''; S.res = []; S.open.clear(); S.pick = null; document.body.classList.remove('menu', 'searching');
   const h = document.documentElement;
   h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
+  $('#wa-title').textContent = t('wa'); $('#wa-btn').setAttribute('aria-label', t('wa')); $('#wa-ae b').textContent = t('ae'); $('#wa-eg b').textContent = t('eg');
   h.style.setProperty('--ac', cfg('accent_color') || '#ff4d00');
   document.title = `${cfg('site_name')} ${cfg('site_subtitle')}`.trim();
   const id = m[2] ? +m[2] : 0;
@@ -124,7 +125,9 @@ const opt = h => {
 };
 let timer;
 const closeLb = () => { const l = $('#lb'); l.classList.remove('on'); l.innerHTML = ''; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+const waToggle = open => { $('#wa-menu').hidden = !open; $('#wa-btn').setAttribute('aria-expanded', open); };
+document.addEventListener('click', e => { if (e.target.closest('#wa-btn')) waToggle($('#wa-menu').hidden); else if (!e.target.closest('#wa-menu')) waToggle(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLb(); waToggle(false); } });
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   S.q = e.target.value; clearTimeout(timer);
