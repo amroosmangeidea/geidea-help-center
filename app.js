@@ -11,8 +11,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const L = {
-  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home', wa: 'Chat with support on WhatsApp', ae: 'United Arab Emirates', eg: 'Egypt' },
-  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية', wa: 'تواصل مع الدعم عبر واتساب', ae: 'الإمارات العربية المتحدة', eg: 'مصر' }
+  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home', wa: 'Chat with support on WhatsApp', tip: 'Need more help? Contact us now, we’d love to help! 👋', ae: 'United Arab Emirates', eg: 'Egypt' },
+  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية', wa: 'تواصل مع الدعم عبر واتساب', tip: 'تحتاج مساعدة أكثر؟ تواصل معنا الآن، يسعدنا مساعدتك! 👋', ae: 'الإمارات العربية المتحدة', eg: 'مصر' }
 };
 const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(), pick: null, q: '', res: [], sel: -1, done: '' };
 const ar = () => S.lang === 'ar';
@@ -87,7 +87,7 @@ async function render() {
   S.q = ''; S.res = []; S.open.clear(); S.pick = null; document.body.classList.remove('menu', 'searching');
   const h = document.documentElement;
   h.lang = S.lang; h.dir = ar() ? 'rtl' : 'ltr';
-  $('#wa-title').textContent = t('wa'); $('#wa-btn').setAttribute('aria-label', t('wa')); $('#wa-ae b').textContent = t('ae'); $('#wa-eg b').textContent = t('eg');
+  $('#wa-title').textContent = t('wa'); $('#wa-btn').setAttribute('aria-label', t('wa')); $('#wa-ae b').textContent = t('ae'); $('#wa-eg b').textContent = t('eg'); $('#wa-tipt').textContent = t('tip');
   h.style.setProperty('--ac', cfg('accent_color') || '#ff4d00');
   document.title = `${cfg('site_name')} ${cfg('site_subtitle')}`.trim();
   const id = m[2] ? +m[2] : 0;
@@ -126,7 +126,13 @@ const opt = h => {
 let timer;
 const closeLb = () => { const l = $('#lb'); l.classList.remove('on'); l.innerHTML = ''; };
 const waToggle = open => { $('#wa-menu').hidden = !open; $('#wa-btn').setAttribute('aria-expanded', open); };
-document.addEventListener('click', e => { if (e.target.closest('#wa-btn')) waToggle($('#wa-menu').hidden); else if (!e.target.closest('#wa-menu')) waToggle(false); });
+const waTip = show => { $('#wa-tip').hidden = !show; if (!show) try { sessionStorage.setItem('waTip', '1'); } catch (e) {} };
+document.addEventListener('click', e => {
+  if (e.target.closest('#wa-tipx')) return waTip(false);
+  if (e.target.closest('#wa-btn, #wa-tip')) { waTip(false); waToggle($('#wa-menu').hidden); }
+  else if (!e.target.closest('#wa-menu')) waToggle(false);
+});
+try { if (!sessionStorage.getItem('waTip')) setTimeout(() => { if ($('#wa-menu').hidden) $('#wa-tip').hidden = false; }, 2500); } catch (e) {}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLb(); waToggle(false); } });
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;

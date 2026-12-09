@@ -106,7 +106,13 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
 #wa-menu a>i{font-size:28px;color:#25d366}
 #wa-menu b{display:block;font-weight:600}
 #wa-menu small{display:block;color:var(--mu);font-size:13px;text-align:start}
-@media(max-width:800px){#wa{right:14px;bottom:14px}#wa-btn{width:52px;height:52px;font-size:28px}body.menu #wa,body.searching #wa{display:none}}
+#wa-tip{position:absolute;right:70px;bottom:7px;width:max-content;max-width:210px;padding:10px 14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.2);font-size:14px;font-weight:500;line-height:1.45;cursor:pointer;animation:waIn .35s ease-out}
+#wa-tip[hidden]{display:none}
+#wa-tip::after{content:"";position:absolute;right:-6px;bottom:18px;width:10px;height:10px;background:var(--card);border-top:1px solid var(--bd);border-right:1px solid var(--bd);transform:rotate(45deg)}
+#wa-tipx{position:absolute;top:-9px;left:-9px;width:22px;height:22px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:13px;color:var(--mu);display:flex;align-items:center;justify-content:center}
+@keyframes waIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#wa-tip{animation:none}}
+@media(max-width:800px){#wa{right:14px;bottom:14px}#wa-tip{right:64px;bottom:5px;max-width:190px}#wa-btn{width:52px;height:52px;font-size:28px}body.menu #wa,body.searching #wa{display:none}}
 @media(max-width:800px){
  :root{--hh:60px}
  #menu{display:block}
