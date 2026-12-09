@@ -11,8 +11,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const L = {
-  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home', wa: 'Chat with support on WhatsApp', tip: 'Need more help? Contact us now, we’d love to help! 👋', ae: 'United Arab Emirates', eg: 'Egypt' },
-  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية', wa: 'تواصل مع الدعم عبر واتساب', tip: 'تحتاج مساعدة أكثر؟ تواصل معنا الآن، يسعدنا مساعدتك! 👋', ae: 'الإمارات العربية المتحدة', eg: 'مصر' }
+  en: { ph: 'Search articles', home: 'Home', na: 'This article isn’t available in English yet.', nf: 'Article not found.', cnt: 'articles', none: 'No results', other: 'العربية', back: 'Back to home', wa: 'Chat with support on WhatsApp', tip: 'Need more help? Contact us now, we’d love to help!', ae: 'United Arab Emirates', eg: 'Egypt' },
+  ar: { ph: 'ابحث في المقالات', home: 'الرئيسية', na: 'هذا المقال غير متوفر بالعربية بعد.', nf: 'المقال غير موجود.', cnt: 'مقالات', none: 'لا توجد نتائج', other: 'English', back: 'العودة إلى الرئيسية', wa: 'تواصل مع الدعم عبر واتساب', tip: 'تحتاج مساعدة أكثر؟ تواصل معنا الآن، يسعدنا مساعدتك!', ae: 'الإمارات العربية المتحدة', eg: 'مصر' }
 };
 const S = { lang: 'en', secs: [], arts: [], set: {}, open: new Set(), pick: null, q: '', res: [], sel: -1, done: '' };
 const ar = () => S.lang === 'ar';

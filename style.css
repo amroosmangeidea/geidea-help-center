@@ -146,3 +146,11 @@ mark{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit;borde
 :root[dir=rtl] #wa-tip::after{right:auto;left:-6px;border:0;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 :root[dir=rtl] #wa-tipx{left:auto;right:-9px}
 @media(max-width:800px){:root[dir=rtl] #wa{left:14px}:root[dir=rtl] #wa-tip{left:64px}}
+/* WhatsApp widget polish: clean wrapping and consistent alignment */
+#wa-tip{display:flex;align-items:flex-start;gap:8px;max-width:230px;text-align:start}
+#wa-tipe{flex:none;line-height:1.45}
+#wa-tipt{text-wrap:balance}
+#wa-menu a>span{flex:1;min-width:0;text-align:start}
+#wa-menu small{text-align:left}
+:root[dir=rtl] #wa-menu small{text-align:right}
+@media(max-width:800px){#wa-tip{max-width:200px}}
