@@ -94,7 +94,50 @@ function editor() {
 }
 document.addEventListener('input', e => { if (e.target.id === 'ti' || e.target.id === 'body') S.dirty = true; });
 document.addEventListener('selectionchange', () => { const b = $('#body'), s = getSelection(); if (b && s.rangeCount && b.contains(s.anchorNode)) S.range = s.getRangeAt(0).cloneRange(); });
-document.addEventListener('paste', e => { if (e.target.closest?.('#body')) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); } });
+/* ---------- paste: keep headings, lists, bold, italic and links; drop everything else ---------- */
+const P_KEEP = { h2: 'h2', h3: 'h3', p: 'p', div: 'div', ul: 'ul', ol: 'ol', li: 'li', b: 'b', strong: 'b', i: 'i', em: 'i', br: 'br' };
+const P_MAP = { h1: 'h2', h4: 'h3', h5: 'h3', h6: 'h3', tr: 'p' };
+const P_DROP = new Set(['script', 'style', 'meta', 'title', 'head', 'link', 'noscript', 'img', 'video', 'audio', 'iframe', 'svg', 'canvas', 'object', 'embed', 'button', 'input', 'select', 'textarea', 'form']);
+const P_BLOCK = '(?:p|div|ul|ol|li|h2|h3)';
+function cleanPaste(html) {
+  const src = new DOMParser().parseFromString(html, 'text/html'), out = document.createElement('div');
+  const walk = (node, parent) => {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) { parent.append(n.textContent.replace(/[ \t\r\n\u00a0]+/g, ' ')); continue; }
+      if (n.nodeType !== 1) continue;
+      let t = n.tagName.toLowerCase();
+      if (P_DROP.has(t)) continue;
+      t = P_MAP[t] || t;
+      const st = n.getAttribute('style') || '';
+      if (t === 'b' && /font-weight:\s*(normal|[1-5]00)/i.test(st)) t = 'span'; // Google Docs wraps everything in a "normal" <b>
+      let tag = P_KEEP[t], href = '';
+      if (t === 'a') { href = n.getAttribute('href') || ''; if (/^(https?:|mailto:|tel:|#|\/)/i.test(href)) tag = 'a'; }
+      let target = parent;
+      if (tag === 'br') { parent.append(document.createElement('br')); continue; }
+      if (tag) { const el = document.createElement(tag); if (tag === 'a') el.setAttribute('href', href); parent.append(el); target = el; }
+      if (t === 'span' && /font-weight:\s*(bold|[6-9]00)/i.test(st)) { const el = document.createElement('b'); target.append(el); target = el; }
+      if (t === 'span' && /font-style:\s*italic/i.test(st)) { const el = document.createElement('i'); target.append(el); target = el; }
+      walk(n, target);
+      if (t === 'td' || t === 'th') parent.append(' ');
+    }
+  };
+  walk(src.body, out);
+  out.querySelectorAll('h2 b, h3 b').forEach(b => b.replaceWith(...b.childNodes));  // headings are already bold
+  out.querySelectorAll('li').forEach(li => { if (li.children.length === 1 && li.firstElementChild.tagName === 'P') li.firstElementChild.replaceWith(...li.firstElementChild.childNodes); });  // Google Docs puts a <p> inside every <li>
+  [...out.querySelectorAll('*')].reverse().forEach(el => { if (el.tagName !== 'BR' && !el.textContent.trim()) el.remove(); });
+  if (out.children.length === 1 && /^(P|DIV)$/.test(out.firstElementChild.tagName) && out.childNodes.length === 1) return out.firstElementChild.innerHTML.trim();  // one plain line: paste inline
+  return out.innerHTML
+    .replace(new RegExp(`(<\\/?${P_BLOCK}>)\\s+(?=<\\/?${P_BLOCK}[ >])`, 'g'), '$1')
+    .replace(new RegExp(`(<${P_BLOCK}>)\\s+`, 'g'), '$1')
+    .replace(new RegExp(`\\s+(<\\/${P_BLOCK}>)`, 'g'), '$1').trim();
+}
+document.addEventListener('paste', e => {
+  if (!e.target.closest?.('#body')) return;
+  e.preventDefault();
+  const cd = e.clipboardData, h = cd.getData('text/html'), clean = h ? cleanPaste(h) : '';
+  if (clean) { document.execCommand('insertHTML', false, clean); msg('Pasted with formatting (headings, lists, bold kept)'); }
+  else { document.execCommand('insertText', false, cd.getData('text/plain')); msg('The clipboard had no formatting, so it was pasted as plain text'); }
+});
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('#body')) { e.preventDefault(); save(); } });
 document.addEventListener('mousedown', e => { if (e.target.closest('.tb button')) e.preventDefault(); });
 
